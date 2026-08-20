@@ -12,14 +12,36 @@ function App() {
   function handleDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    setImageUrl(URL.createObjectURL(file));
+    const url = URL.createObjectURL(file);
+    setImageUrl(url);
+
+    const img = new Image();
+
+    img.onload = function () {
+      console.log(img.width, img.height);
+    };
+    img.src = url;
+  }
+
+  function handleClear() {
+    if (imageUrl != null) {
+      URL.revokeObjectURL(imageUrl);
+    }
+    setImageUrl(null);
   }
 
   let content;
   if (imageUrl === null) {
     content = <p>Drop image here</p>;
   } else {
-    content = <img src={imageUrl} alt="" />;
+    content = (
+      <div>
+        <img src={imageUrl} alt="" />
+        <button className="clear-btn" onClick={handleClear}>
+          Clear Image
+        </button>
+      </div>
+    );
   }
 
   return (
