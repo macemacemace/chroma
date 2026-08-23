@@ -18,7 +18,25 @@ function App() {
     const img = new Image();
 
     img.onload = function () {
-      console.log(img.width, img.height);
+      const MAX = 400;
+      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+
+      if (ctx === null) {
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imageData = ctx.getImageData(0, 0, w, h);
+      console.log(imageData.data.length);
     };
     img.src = url;
   }
