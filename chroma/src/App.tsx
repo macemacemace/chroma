@@ -2,8 +2,17 @@ import { useState } from "react";
 import type { DragEvent } from "react";
 import "./App.css";
 
+type Color = { r: number; g: number; b: number };
+
+function toHex(color: Color) {
+  const r = color.r.toString(16).padStart(2, "0");
+  const g = color.g.toString(16).padStart(2, "0");
+  const b = color.b.toString(16).padStart(2, "0");
+  return "#" + r + g + b;
+}
 function App() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [palette, setPalette] = useState<Color[]>([]);
 
   function handleDragOver(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -54,9 +63,18 @@ function App() {
           counts.set(key, current + 1);
         }
       }
-
       const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-      console.log(sorted.slice(0, 5));
+
+      const top = sorted.slice(0, 5).map((entry) => {
+        const parts = entry[0].split(",");
+        return {
+          r: Number(parts[0]),
+          g: Number(parts[1]),
+          b: Number(parts[2]),
+        };
+      });
+
+      setPalette(top);
     };
     img.src = url;
   }
@@ -78,6 +96,19 @@ function App() {
         <button className="clear-btn" onClick={handleClear}>
           Clear Image
         </button>
+        <div className="swatches">
+          {palette.map((color) => (
+            <div key={toHex(color)} className="swatch-item">
+              <div
+                className="swatch"
+                style={{
+                  backgroundColor: `rgb(${color.r}, ${color.g}, ${color.b})`,
+                }}
+              />
+              <span className="swatch-label">{toHex(color)}</span>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

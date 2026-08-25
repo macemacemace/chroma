@@ -7,3 +7,19 @@
 .clear-btn {
   @apply mt-4 px-4 py-2 rounded bg-gray-800 text-white cursor-pointer;
 }
+
+.swatches {
+  @apply flex gap-2 mt-4 justify-center;
+}
+
+.swatch {
+  @apply w-16 h-16 rounded shadow;
+}
+
+.swatch-item {
+  @apply flex flex-col items-center gap-1;
+}
+
+.swatch-label {
+  @apply text-xs font-mono;
+}
