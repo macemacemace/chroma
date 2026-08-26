@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { DragEvent } from "react";
 import "./App.css";
+import { colornames } from "color-name-list/short";
 
 type Color = { r: number; g: number; b: number };
 
@@ -9,6 +10,37 @@ function toHex(color: Color) {
   const g = color.g.toString(16).padStart(2, "0");
   const b = color.b.toString(16).padStart(2, "0");
   return "#" + r + g + b;
+}
+
+const NAMES = colornames.map((c) => ({
+  name: c.name,
+  r: parseInt(c.hex.slice(1, 3), 16),
+  g: parseInt(c.hex.slice(3, 5), 16),
+  b: parseInt(c.hex.slice(5, 7), 16),
+}));
+
+function nearestName(color: Color) {
+  let best = NAMES[0];
+  let bestDist = Infinity;
+
+  for (const candidate of NAMES) {
+    const rmean = (color.r + candidate.r) / 2;
+    const dr = color.r - candidate.r;
+    const dg = color.g - candidate.g;
+    const db = color.b - candidate.b;
+
+    const dist =
+      (2 + rmean / 256) * dr * dr +
+      4 * dg * dg +
+      (2 + (255 - rmean) / 256) * db * db;
+
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = candidate;
+    }
+  }
+
+  return best.name;
 }
 
 function App() {
@@ -99,6 +131,13 @@ function App() {
   }
 
   let content;
+
+  let dropperClass;
+  if (imageUrl === null) {
+    dropperClass = "dropper";
+  } else {
+    dropperClass = "dropper dropper-filled";
+  }
   if (imageUrl === null) {
     content = <p>Drop image here</p>;
   } else {
@@ -113,10 +152,11 @@ function App() {
             const hex = toHex(color);
 
             let label;
+
             if (copied === hex) {
               label = "Copied!";
             } else {
-              label = hex;
+              label = nearestName(color);
             }
 
             return (
@@ -141,8 +181,16 @@ function App() {
   }
 
   return (
-    <div className="dropper" onDragOver={handleDragOver} onDrop={handleDrop}>
-      {content}
+    <div className="page">
+      <div className="panel">
+        <div
+          className={dropperClass}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
+          {content}
+        </div>
+      </div>
     </div>
   );
 }

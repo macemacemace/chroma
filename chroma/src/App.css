@@ -1,11 +1,19 @@
 @reference "tailwindcss";
 
 .dropper {
-  @apply p-12 text-center rounded-lg border-2 border-dashed border-gray-400;
+  @apply w-[500px] min-h-[400px] flex flex-col items-center justify-center
+         p-8 rounded-xl text-center text-[#4a3728]
+         bg-[#f5efe4] border-2 border-dashed border-neutral-500;
+         font-family: Arial, Helvetica, sans-serif
+         
+         
 }
 
 .clear-btn {
-  @apply mt-4 px-4 py-2 rounded bg-gray-800 text-white cursor-pointer;
+  @apply mt-4 px-4 py-2 rounded bg-[#5b8a61] text-white cursor-pointer
+  
+  border-1 border-neutral-500
+  ;
 }
 
 .swatches {
@@ -21,5 +29,25 @@
 }
 
 .swatch-label {
-  @apply text-xs font-mono;
+  @apply text-xs text-[#4a3728] font-mono;
+}
+.page{
+   @apply min-h-screen flex items-center justify-center p-8;
+  @apply min-h-screen text-[#4a3728];
+  background-image: url("/wood.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.panel {
+  @apply w-[600px] p-8 rounded-2xl flex items-center justify-center
+         text-neutral-100 bg-[#f5efe4] shadow-2xl
+          border-4 border-[#8b5e3c];
+
+  
+}
+
+
+.dropper-filled{
+  @apply border-transparent;
 }
