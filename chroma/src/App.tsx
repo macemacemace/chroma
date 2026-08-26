@@ -10,9 +10,11 @@ function toHex(color: Color) {
   const b = color.b.toString(16).padStart(2, "0");
   return "#" + r + g + b;
 }
+
 function App() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [palette, setPalette] = useState<Color[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
 
   function handleDragOver(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -63,6 +65,7 @@ function App() {
           counts.set(key, current + 1);
         }
       }
+
       const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
 
       const top = sorted.slice(0, 5).map((entry) => {
@@ -80,10 +83,19 @@ function App() {
   }
 
   function handleClear() {
-    if (imageUrl != null) {
+    if (imageUrl !== null) {
       URL.revokeObjectURL(imageUrl);
     }
     setImageUrl(null);
+    setPalette([]);
+  }
+
+  function handleCopy(hex: string) {
+    navigator.clipboard.writeText(hex);
+    setCopied(hex);
+    setTimeout(function () {
+      setCopied(null);
+    }, 1000);
   }
 
   let content;
@@ -97,17 +109,32 @@ function App() {
           Clear Image
         </button>
         <div className="swatches">
-          {palette.map((color) => (
-            <div key={toHex(color)} className="swatch-item">
-              <div
-                className="swatch"
-                style={{
-                  backgroundColor: `rgb(${color.r}, ${color.g}, ${color.b})`,
-                }}
-              />
-              <span className="swatch-label">{toHex(color)}</span>
-            </div>
-          ))}
+          {palette.map((color) => {
+            const hex = toHex(color);
+
+            let label;
+            if (copied === hex) {
+              label = "Copied!";
+            } else {
+              label = hex;
+            }
+
+            return (
+              <button
+                key={hex}
+                className="swatch-item"
+                onClick={() => handleCopy(hex)}
+              >
+                <div
+                  className="swatch"
+                  style={{
+                    backgroundColor: `rgb(${color.r}, ${color.g}, ${color.b})`,
+                  }}
+                />
+                <span className="swatch-label">{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     );

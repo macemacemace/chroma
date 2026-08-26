@@ -17,7 +17,7 @@
 }
 
 .swatch-item {
-  @apply flex flex-col items-center gap-1;
+  @apply flex flex-col items-center gap-1 cursor-pointer;
 }
 
 .swatch-label {
