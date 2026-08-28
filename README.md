@@ -3,10 +3,9 @@
 # Chroma
 
 A browser-only colour palette extractor. Drop an image, get its dominant
-colours out — with names, and click to copy. Nothing is uploaded anywhere;
-every pixel is processed on your own machine.
+colours out - with names, and click to copy.
 
-**[Live demo](https://your-deployment.vercel.app)** · [Source](https://github.com/macemacemace/chroma)
+**[Live demo]https://chroma.martinjakovoski.dev/** || (https://github.com/macemacemace/chroma)
 
 ---
 
@@ -17,84 +16,8 @@ every pixel is processed on your own machine.
 - Names each colour by nearest perceptual match
 - Click a swatch to copy its hex code
 
-## How it works
-
-The interesting part is getting from a compressed image file to a list of
-colours. There is no colour library doing the work — the quantisation and
-matching are written by hand.
-
-**1. Decode.** A dropped `File` can't be read pixel-by-pixel, and a `<img>`
-element deliberately exposes no pixel data. Canvas is the only browser API
-that does, so the image is drawn to an in-memory canvas and read back with
-`getImageData()`.
-
-**2. Downsample.** The image is scaled so its longest side is at most 400px
-before the pixels are read. A 1546×882 photo becomes 400×228 — about 91,000
-pixels instead of 1.4 million, roughly 15× less work. Colour *proportions*
-are preserved by scaling, so the dominant colours are unchanged, and the
-browser's scaler averages neighbouring pixels on the way down, which quietly
-removes JPEG noise.
-
-**3. Quantise.** `getImageData()` returns a flat array — four numbers per
-pixel (R, G, B, A) laid end to end, so pixel *n* starts at index `n * 4`.
-Counting raw colours is useless: sensor noise and compression mean two
-visually identical pixels are often `(203,178,145)` and `(204,177,146)`, so
-the top five would each have a count of 3.
-
-Instead each channel is rounded to the nearest 16, collapsing near-identical
-colours into shared buckets, and the buckets are tallied in a `Map`. Sorting
-by tally and taking the top five gives the palette. The bucket size is the
-tuning knob — coarser merges more aggressively, finer keeps more distinct
-shades.
-
-**4. Name.** Each colour is matched against ~3,000 named colours by nearest
-neighbour. Plain RGB distance gives poor results, because the eye is far more
-sensitive to green than to blue, so the comparison uses a weighted
-approximation that scales each channel by its perceptual contribution.
-
 ## Tech
 
 Vite · React 19 · TypeScript · Tailwind CSS v4 · deployed on Vercel
 
-Browser APIs only — File API, drag events, Canvas 2D, Clipboard API. The one
-dependency beyond React and Tailwind is `color-name-list`, used purely as a
-data source for colour names; the matching logic is written here.
-
-No backend, no database, no accounts, no state library, no router.
-
-## Running locally
-
-```bash
-git clone https://github.com/macemacemace/chroma.git
-cd chroma/chroma
-npm install
-npm run dev
-```
-
-## Known limitations
-
-**Low-variance images return near-duplicates.** The palette is chosen purely
-by pixel count, so a photo that is 95% white returns five shades of white and
-misses a small vivid accent. The fix is a minimum-distance rule between
-selected colours, or weighting buckets by saturation — not implemented yet.
-
-**Bucket size is fixed at 16.** Good for most photos, but coarse for images
-with subtle gradients.
-
-**Names come from a community-sourced list**, so alongside "Zinc" and
-"Zucchini" you will occasionally get something whimsical.
-
-## Possible next steps
-
-- Minimum-distance rule so the palette can't return five near-identical colours
-- Ctrl+V paste support
-- Export as CSS custom properties or a Tailwind config block
-- WCAG contrast ratios between extracted colours
-- Median cut or k-means instead of histogram bucketing
-
-## Why I built it
-
-To learn TypeScript properly on something small and visual, and to write the
-colour maths myself rather than reaching for a library — the quantisation,
-the hex conversion, and the perceptual distance matching are the point of the
-project, not incidental to it.
+`color-name-list` used for color names.
